@@ -1,0 +1,31 @@
+services:
+  mediparse-ai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mediparse-ai-service
+    ports:
+      - "${AI_SERVICE_PORT:-8000}:8000"
+    environment:
+      AI_SERVICE_PORT: ${AI_SERVICE_PORT:-8000}
+      AI_SERVICE_ENV: ${AI_SERVICE_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      AI_SERVICE_INTERNAL_KEY: ${AI_SERVICE_INTERNAL_KEY:-mediparse-internal-dev-key}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-60}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o}
+      LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://localhost:11434/v1}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-qwen2.5vl:7b}
+      OCR_ENGINE: ${OCR_ENGINE:-paddleocr}
+      OCR_USE_GPU: ${OCR_USE_GPU:-false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
