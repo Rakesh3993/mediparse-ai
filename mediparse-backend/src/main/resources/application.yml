@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: mediparse-backend
+
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:mediparse}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQL_USER:mediparse_user}
+    password: ${MYSQL_PASSWORD:mediparse_pass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 25MB
+
+server:
+  port: ${BACKEND_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+mediparse:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:mediparse-dev-secret-key-change-in-production-minimum-32-chars}
+      expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+      refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+  storage:
+    base-dir: ${FILE_STORAGE_DIR:./storage/prescriptions}
+    retention-days: ${DOCUMENT_RETENTION_DAYS:90}
+    max-file-size-bytes: ${DOCUMENT_MAX_FILE_SIZE_BYTES:26214400}
+  ai-service:
+    base-url: ${AI_SERVICE_BASE_URL:${AI_SERVICE_URL:http://localhost:8000}}
+    internal-token: ${AI_SERVICE_INTERNAL_TOKEN:${AI_SERVICE_INTERNAL_KEY:mediparse-internal-dev-key}}
+    timeout-ms: ${AI_SERVICE_TIMEOUT:30000}
+    connect-timeout-ms: ${AI_SERVICE_CONNECT_TIMEOUT:5000}
+    max-retries: ${AI_SERVICE_MAX_RETRIES:3}
+    retry-backoff-ms: ${AI_SERVICE_RETRY_BACKOFF_MS:1000}

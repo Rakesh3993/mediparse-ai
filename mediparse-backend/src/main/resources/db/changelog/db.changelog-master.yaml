@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-initial-foundation.yaml
+  - include:
+      file: db/changelog/changes/002-core-schema.yaml

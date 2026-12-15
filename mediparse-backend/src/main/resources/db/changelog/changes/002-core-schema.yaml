@@ -1,0 +1,1008 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-users-and-refresh-tokens
+      author: mediparse-ai
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: full_name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_users_email
+              - column:
+                  name: phone_number
+                  type: VARCHAR(30)
+              - column:
+                  name: password_hash
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: refresh_tokens
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: token_hash
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_refresh_tokens_hash
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revoked
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: replaced_by_token_id
+                  type: VARCHAR(36)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: refresh_tokens
+            baseColumnNames: user_id
+            constraintName: fk_refresh_tokens_user
+            referencedTableName: users
+            referencedColumnNames: id
+        - createIndex:
+            tableName: refresh_tokens
+            indexName: idx_refresh_tokens_user
+            columns:
+              - column:
+                  name: user_id
+
+  - changeSet:
+      id: 003-patients-and-documents
+      author: mediparse-ai
+      changes:
+        - createTable:
+            tableName: patients
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: full_name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_of_birth
+                  type: DATE
+              - column:
+                  name: age
+                  type: INT
+              - column:
+                  name: gender
+                  type: VARCHAR(20)
+              - column:
+                  name: phone_number
+                  type: VARCHAR(30)
+              - column:
+                  name: address
+                  type: VARCHAR(2000)
+              - column:
+                  name: patient_identifier
+                  type: VARCHAR(100)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: patients
+            baseColumnNames: owner_user_id
+            constraintName: fk_patients_owner_user
+            referencedTableName: users
+            referencedColumnNames: id
+        - createIndex:
+            tableName: patients
+            indexName: idx_patients_owner_name
+            columns:
+              - column:
+                  name: owner_user_id
+              - column:
+                  name: full_name
+
+        - createTable:
+            tableName: medical_documents
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: patient_id
+                  type: VARCHAR(36)
+              - column:
+                  name: original_file_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: stored_file_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: file_type
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: file_size
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: storage_path
+                  type: VARCHAR(500)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: document_type
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: processing_status
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: uploaded_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: medical_documents
+            baseColumnNames: owner_user_id
+            constraintName: fk_medical_documents_owner
+            referencedTableName: users
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: medical_documents
+            baseColumnNames: patient_id
+            constraintName: fk_medical_documents_patient
+            referencedTableName: patients
+            referencedColumnNames: id
+        - createIndex:
+            tableName: medical_documents
+            indexName: idx_medical_documents_owner_uploaded
+            columns:
+              - column:
+                  name: owner_user_id
+              - column:
+                  name: uploaded_at
+
+  - changeSet:
+      id: 004-extraction-jobs-and-drafts
+      author: mediparse-ai
+      changes:
+        - createTable:
+            tableName: extraction_jobs
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: document_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: external_job_id
+                  type: VARCHAR(100)
+              - column:
+                  name: idempotency_key
+                  type: VARCHAR(100)
+                  constraints:
+                    unique: true
+                    uniqueConstraintName: uk_extraction_jobs_idempotency
+              - column:
+                  name: status
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: retry_count
+                  type: INT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: error_code
+                  type: VARCHAR(100)
+              - column:
+                  name: error_message
+                  type: VARCHAR(2000)
+              - column:
+                  name: started_at
+                  type: TIMESTAMP
+              - column:
+                  name: completed_at
+                  type: TIMESTAMP
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: extraction_jobs
+            baseColumnNames: document_id
+            constraintName: fk_extraction_jobs_document
+            referencedTableName: medical_documents
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: extraction_jobs
+            baseColumnNames: owner_user_id
+            constraintName: fk_extraction_jobs_owner
+            referencedTableName: users
+            referencedColumnNames: id
+        - createIndex:
+            tableName: extraction_jobs
+            indexName: idx_extraction_jobs_doc
+            columns:
+              - column:
+                  name: document_id
+        - createIndex:
+            tableName: extraction_jobs
+            indexName: idx_extraction_jobs_external
+            columns:
+              - column:
+                  name: external_job_id
+
+        - createTable:
+            tableName: extraction_drafts
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: document_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_extraction_drafts_document
+              - column:
+                  name: extraction_job_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: raw_payload_json
+                  type: VARCHAR(15000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: extracted_patient_name
+                  type: VARCHAR(150)
+              - column:
+                  name: patient_match_status
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: suggested_patient_id
+                  type: VARCHAR(36)
+              - column:
+                  name: confirmed
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: confirmed_at
+                  type: TIMESTAMP
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: extraction_drafts
+            baseColumnNames: document_id
+            constraintName: fk_extraction_drafts_document
+            referencedTableName: medical_documents
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: extraction_drafts
+            baseColumnNames: extraction_job_id
+            constraintName: fk_extraction_drafts_job
+            referencedTableName: extraction_jobs
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: extraction_drafts
+            baseColumnNames: owner_user_id
+            constraintName: fk_extraction_drafts_owner
+            referencedTableName: users
+            referencedColumnNames: id
+
+  - changeSet:
+      id: 005-clinical-records
+      author: mediparse-ai
+      changes:
+        - createTable:
+            tableName: doctors
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: qualifications
+                  type: VARCHAR(255)
+              - column:
+                  name: specialization
+                  type: VARCHAR(150)
+              - column:
+                  name: registration_number
+                  type: VARCHAR(100)
+              - column:
+                  name: phone_number
+                  type: VARCHAR(30)
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: doctors
+            baseColumnNames: owner_user_id
+            constraintName: fk_doctors_owner
+            referencedTableName: users
+            referencedColumnNames: id
+        - createIndex:
+            tableName: doctors
+            indexName: idx_doctors_owner_name
+            columns:
+              - column:
+                  name: owner_user_id
+              - column:
+                  name: name
+
+        - createTable:
+            tableName: hospitals
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: address
+                  type: VARCHAR(2000)
+              - column:
+                  name: city
+                  type: VARCHAR(100)
+              - column:
+                  name: state
+                  type: VARCHAR(100)
+              - column:
+                  name: country
+                  type: VARCHAR(100)
+              - column:
+                  name: pin_code
+                  type: VARCHAR(20)
+              - column:
+                  name: phone_number
+                  type: VARCHAR(30)
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  name: website
+                  type: VARCHAR(255)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: hospitals
+            baseColumnNames: owner_user_id
+            constraintName: fk_hospitals_owner
+            referencedTableName: users
+            referencedColumnNames: id
+        - createIndex:
+            tableName: hospitals
+            indexName: idx_hospitals_owner_name
+            columns:
+              - column:
+                  name: owner_user_id
+              - column:
+                  name: name
+
+        - createTable:
+            tableName: prescriptions
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: document_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: patient_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: doctor_id
+                  type: VARCHAR(36)
+              - column:
+                  name: hospital_id
+                  type: VARCHAR(36)
+              - column:
+                  name: prescription_date
+                  type: DATE
+              - column:
+                  name: diagnosis_summary
+                  type: VARCHAR(2000)
+              - column:
+                  name: chief_complaints
+                  type: VARCHAR(2000)
+              - column:
+                  name: clinical_notes
+                  type: VARCHAR(2000)
+              - column:
+                  name: advice
+                  type: VARCHAR(2000)
+              - column:
+                  name: follow_up_date
+                  type: DATE
+              - column:
+                  name: confirmation_status
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: prescriptions
+            baseColumnNames: owner_user_id
+            constraintName: fk_prescriptions_owner
+            referencedTableName: users
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: prescriptions
+            baseColumnNames: document_id
+            constraintName: fk_prescriptions_document
+            referencedTableName: medical_documents
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: prescriptions
+            baseColumnNames: patient_id
+            constraintName: fk_prescriptions_patient
+            referencedTableName: patients
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: prescriptions
+            baseColumnNames: doctor_id
+            constraintName: fk_prescriptions_doctor
+            referencedTableName: doctors
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: prescriptions
+            baseColumnNames: hospital_id
+            constraintName: fk_prescriptions_hospital
+            referencedTableName: hospitals
+            referencedColumnNames: id
+        - createIndex:
+            tableName: prescriptions
+            indexName: idx_prescriptions_owner_patient
+            columns:
+              - column:
+                  name: owner_user_id
+              - column:
+                  name: patient_id
+
+        - createTable:
+            tableName: medications
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prescription_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: patient_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: original_extracted_name
+                  type: VARCHAR(255)
+              - column:
+                  name: normalized_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: brand_name
+                  type: VARCHAR(255)
+              - column:
+                  name: generic_name
+                  type: VARCHAR(255)
+              - column:
+                  name: strength
+                  type: VARCHAR(100)
+              - column:
+                  name: dosage_form
+                  type: VARCHAR(100)
+              - column:
+                  name: route
+                  type: VARCHAR(100)
+              - column:
+                  name: dosage
+                  type: VARCHAR(100)
+              - column:
+                  name: frequency
+                  type: VARCHAR(100)
+              - column:
+                  name: duration
+                  type: VARCHAR(100)
+              - column:
+                  name: quantity
+                  type: VARCHAR(100)
+              - column:
+                  name: timing
+                  type: VARCHAR(100)
+              - column:
+                  name: food_instruction
+                  type: VARCHAR(100)
+              - column:
+                  name: special_instructions
+                  type: VARCHAR(2000)
+              - column:
+                  name: start_date
+                  type: DATE
+              - column:
+                  name: end_date
+                  type: DATE
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: medications
+            baseColumnNames: owner_user_id
+            constraintName: fk_medications_owner
+            referencedTableName: users
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: medications
+            baseColumnNames: prescription_id
+            constraintName: fk_medications_prescription
+            referencedTableName: prescriptions
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: medications
+            baseColumnNames: patient_id
+            constraintName: fk_medications_patient
+            referencedTableName: patients
+            referencedColumnNames: id
+        - createIndex:
+            tableName: medications
+            indexName: idx_medications_owner_patient
+            columns:
+              - column:
+                  name: owner_user_id
+              - column:
+                  name: patient_id
+
+        - createTable:
+            tableName: vitals
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: document_id
+                  type: VARCHAR(36)
+              - column:
+                  name: patient_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: vital_type
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: unit
+                  type: VARCHAR(30)
+              - column:
+                  name: systolic_value
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: diastolic_value
+                  type: DECIMAL(10, 2)
+              - column:
+                  name: measurement_date
+                  type: TIMESTAMP
+              - column:
+                  name: source
+                  type: VARCHAR(40)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: vitals
+            baseColumnNames: owner_user_id
+            constraintName: fk_vitals_owner
+            referencedTableName: users
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: vitals
+            baseColumnNames: document_id
+            constraintName: fk_vitals_document
+            referencedTableName: medical_documents
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: vitals
+            baseColumnNames: patient_id
+            constraintName: fk_vitals_patient
+            referencedTableName: patients
+            referencedColumnNames: id
+        - createIndex:
+            tableName: vitals
+            indexName: idx_vitals_owner_patient_type
+            columns:
+              - column:
+                  name: owner_user_id
+              - column:
+                  name: patient_id
+              - column:
+                  name: vital_type
+
+        - createTable:
+            tableName: diagnoses
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prescription_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: patient_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(2000)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: diagnoses
+            baseColumnNames: owner_user_id
+            constraintName: fk_diagnoses_owner
+            referencedTableName: users
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: diagnoses
+            baseColumnNames: prescription_id
+            constraintName: fk_diagnoses_prescription
+            referencedTableName: prescriptions
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: diagnoses
+            baseColumnNames: patient_id
+            constraintName: fk_diagnoses_patient
+            referencedTableName: patients
+            referencedColumnNames: id
+        - createIndex:
+            tableName: diagnoses
+            indexName: idx_diagnoses_owner_patient
+            columns:
+              - column:
+                  name: owner_user_id
+              - column:
+                  name: patient_id
+
+        - createTable:
+            tableName: investigations
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: owner_user_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prescription_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: patient_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: investigation_type
+                  type: VARCHAR(100)
+              - column:
+                  name: instructions
+                  type: VARCHAR(2000)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: investigations
+            baseColumnNames: owner_user_id
+            constraintName: fk_investigations_owner
+            referencedTableName: users
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: investigations
+            baseColumnNames: prescription_id
+            constraintName: fk_investigations_prescription
+            referencedTableName: prescriptions
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: investigations
+            baseColumnNames: patient_id
+            constraintName: fk_investigations_patient
+            referencedTableName: patients
+            referencedColumnNames: id
+        - createIndex:
+            tableName: investigations
+            indexName: idx_investigations_owner_patient
+            columns:
+              - column:
+                  name: owner_user_id
+              - column:
+                  name: patient_id
+
+  - changeSet:
+      id: 006-rename-vital-value
+      author: mediparse-ai
+      changes:
+        - renameColumn:
+            tableName: vitals
+            oldColumnName: value
+            newColumnName: vital_value
+            columnDataType: DECIMAL(10, 2)
+
+  - changeSet:
+      id: 007-mysql-boolean-bit
+      author: mediparse-ai
+      dbms: mysql
+      changes:
+        - modifyDataType:
+            tableName: users
+            columnName: enabled
+            newDataType: BIT(1)
+        - modifyDataType:
+            tableName: refresh_tokens
+            columnName: revoked
+            newDataType: BIT(1)
+        - modifyDataType:
+            tableName: extraction_drafts
+            columnName: confirmed
+            newDataType: BIT(1)

@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-foundation-check
+      author: mediparse-ai
+      changes:
+        - createTable:
+            tableName: system_metadata
+            columns:
+              - column:
+                  name: id
+                  type: VARCHAR(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: service_name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false

@@ -1,0 +1,50 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-mediparse}
+      MYSQL_USER: ${MYSQL_USER:-mediparse_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-mediparse_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_pass}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-mediparse}
+      MYSQL_USER: ${MYSQL_USER:-mediparse_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-mediparse_pass}
+      BACKEND_PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:-mediparse-dev-secret-key-change-in-production-minimum-32-chars}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-3600000}
+      JWT_REFRESH_EXPIRATION_MS: ${JWT_REFRESH_EXPIRATION_MS:-604800000}
+      FILE_STORAGE_DIR: /app/storage/prescriptions
+      DOCUMENT_RETENTION_DAYS: ${DOCUMENT_RETENTION_DAYS:-90}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://host.docker.internal:8000}
+      AI_SERVICE_INTERNAL_KEY: ${AI_SERVICE_INTERNAL_KEY:-mediparse-internal-dev-key}
+    volumes:
+      - prescription_storage:/app/storage/prescriptions
+
+volumes:
+  mysql_data:
+  prescription_storage:

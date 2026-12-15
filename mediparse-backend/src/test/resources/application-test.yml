@@ -1,0 +1,24 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.web.reactive.function.client.ClientHttpConnectorAutoConfiguration
+      - org.springframework.boot.autoconfigure.web.reactive.function.client.WebClientAutoConfiguration
+
+  datasource:
+    url: jdbc:h2:mem:mediparse_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+mediparse:
+  storage:
+    base-dir: ${java.io.tmpdir}/mediparse-test-storage
+  ai-service:
+    internal-token: test-internal-token
