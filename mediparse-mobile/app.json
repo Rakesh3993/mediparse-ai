@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "MediParse AI",
+    "slug": "mediparse-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mediparse.mobile"
+    },
+    "android": {
+      "package": "com.mediparse.mobile"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow MediParse AI to access your camera to scan prescriptions and medical documents.",
+          "photosPermission": "Allow MediParse AI to access your photos to upload prescriptions and medical documents."
+        }
+      ],
+      "expo-document-picker"
+    ]
+  }
+}

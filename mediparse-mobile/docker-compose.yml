@@ -1,0 +1,21 @@
+services:
+  mobile:
+    image: node:20-alpine
+    container_name: mediparse-mobile
+    restart: unless-stopped
+    working_dir: /app
+    env_file:
+      - .env
+    environment:
+      EXPO_DEVTOOLS_LISTEN_ADDRESS: 0.0.0.0
+    ports:
+      - "8081:8081"
+      - "19000:19000"
+      - "19001:19001"
+      - "19002:19002"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: sh -c "npm install && npx expo start --host lan"
+    stdin_open: true
+    tty: true
